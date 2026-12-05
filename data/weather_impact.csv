@@ -1,0 +1,6 @@
+Weather,Flights,Cancelled,ArrKnown,OnTime,DepLate,DepDelayMin
+Clear,304354,5765,297579,232727,60091,4175061
+Low visibility (<1 mile),3975,355,3606,1989,1181,115255
+No weather record,1556,28,1527,1118,357,24293
+Rain or snow,21901,1737,20027,10587,7901,654841
+Strong wind (25+ mph),4990,370,4607,3295,1244,87333

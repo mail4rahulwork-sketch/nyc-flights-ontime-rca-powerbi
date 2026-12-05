@@ -1,0 +1,75 @@
+PrevLeg,Hour,Flights,Cancelled,ArrKnown,OnTime,DepLate,DepDelayMin
+Earlier flight late,6,3,3,0,0,0,0
+Earlier flight late,7,4,3,1,1,0,0
+Earlier flight late,8,18,12,6,2,4,632
+Earlier flight late,9,34,9,25,12,13,1300
+Earlier flight late,10,105,13,91,40,57,3821
+Earlier flight late,11,197,19,177,78,110,7557
+Earlier flight late,12,439,30,409,168,261,16941
+Earlier flight late,13,647,50,596,257,370,25232
+Earlier flight late,14,865,62,800,361,464,35681
+Earlier flight late,15,962,72,883,336,556,43885
+Earlier flight late,16,1112,110,993,450,575,46223
+Earlier flight late,17,1172,100,1064,411,675,56135
+Earlier flight late,18,1053,60,987,353,637,56034
+Earlier flight late,19,1616,96,1510,564,1006,89219
+Earlier flight late,20,1595,112,1479,547,983,82086
+Earlier flight late,21,1692,84,1607,585,1058,86555
+Earlier flight late,22,507,30,475,196,288,21316
+Earlier flight late,23,177,1,174,76,97,6991
+Earlier flight on time,6,33,14,19,14,4,528
+Earlier flight on time,7,40,12,27,21,4,378
+Earlier flight on time,8,106,30,76,32,39,5502
+Earlier flight on time,9,405,19,386,289,79,5867
+Earlier flight on time,10,1255,20,1235,995,200,15621
+Earlier flight on time,11,2198,45,2144,1695,375,26440
+Earlier flight on time,12,4251,89,4151,3312,721,44695
+Earlier flight on time,13,6855,111,6717,5319,1276,76385
+Earlier flight on time,14,7627,147,7435,5591,1626,107493
+Earlier flight on time,15,7385,157,7185,5157,1805,123556
+Earlier flight on time,16,7108,198,6866,4992,1761,126525
+Earlier flight on time,17,6833,171,6628,4556,1868,141691
+Earlier flight on time,18,6232,120,6088,4290,1693,125459
+Earlier flight on time,19,7139,186,6932,4825,2055,157838
+Earlier flight on time,20,5788,142,5635,3998,1609,117735
+Earlier flight on time,21,5441,159,5267,3813,1421,96276
+Earlier flight on time,22,1475,29,1445,1104,307,19310
+Earlier flight on time,23,484,7,475,378,79,4863
+First flight of the day,5,1947,3,1940,1747,116,7466
+First flight of the day,6,25788,281,25428,22561,1910,130634
+First flight of the day,7,22675,172,22447,19892,1844,119056
+First flight of the day,8,26957,239,26652,22497,2957,196605
+First flight of the day,9,19745,171,19520,16361,2314,153135
+First flight of the day,10,15252,161,15044,12436,2022,141880
+First flight of the day,11,13577,171,13368,11127,1991,129394
+First flight of the day,12,13411,189,13184,10740,2231,145310
+First flight of the day,13,12364,178,12144,9419,2558,172370
+First flight of the day,14,13044,187,12787,9664,2837,199862
+First flight of the day,15,15319,219,15014,10774,3983,273867
+First flight of the day,16,14533,283,14186,10113,3988,292093
+First flight of the day,17,16271,239,15975,10991,4680,352315
+First flight of the day,18,14209,157,13997,9550,4219,312628
+First flight of the day,19,12403,296,12065,8123,4108,307318
+First flight of the day,20,9124,150,8947,5947,3187,228262
+First flight of the day,21,3738,104,3629,2265,1436,98687
+First flight of the day,22,654,16,638,411,220,14470
+First flight of the day,23,400,5,393,280,97,5661
+Unknown aircraft,1,1,1,0,0,0,0
+Unknown aircraft,5,6,6,0,0,0,0
+Unknown aircraft,6,127,127,0,0,0,0
+Unknown aircraft,7,102,102,0,0,0,0
+Unknown aircraft,8,161,161,0,0,0,0
+Unknown aircraft,9,128,128,0,0,0,0
+Unknown aircraft,10,96,96,0,0,0,0
+Unknown aircraft,11,61,61,0,0,0,0
+Unknown aircraft,12,80,80,0,0,0,0
+Unknown aircraft,13,90,90,0,0,0,0
+Unknown aircraft,14,170,170,0,0,0,0
+Unknown aircraft,15,222,222,0,0,0,0
+Unknown aircraft,16,249,249,0,0,0,0
+Unknown aircraft,17,150,150,0,0,0,0
+Unknown aircraft,18,289,289,0,0,0,0
+Unknown aircraft,19,283,283,0,0,0,0
+Unknown aircraft,20,232,232,0,0,0,0
+Unknown aircraft,21,62,62,0,0,0,0
+Unknown aircraft,22,3,3,0,0,0,0
