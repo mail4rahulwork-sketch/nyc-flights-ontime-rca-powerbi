@@ -1,310 +1,347 @@
 createOrReplace
+
 	table HourlyCarrier
-		column Month
-			dataType: int64
-			sourceColumn: Month
-			summarizeBy: none
+
 		column Hour
 			dataType: int64
-			sourceColumn: Hour
 			summarizeBy: none
+			sourceColumn: Hour
+
 		column Carrier
 			dataType: string
-			sourceColumn: Carrier
 			summarizeBy: none
+			sourceColumn: Carrier
+
 		column Origin
 			dataType: string
-			sourceColumn: Origin
 			summarizeBy: none
+			sourceColumn: Origin
+
 		column Flights
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: Flights
-			summarizeBy: sum
-			isHidden
-		column Operated
-			dataType: double
-			sourceColumn: Operated
-			summarizeBy: sum
-			isHidden
+
 		column Cancelled
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: Cancelled
-			summarizeBy: sum
-			isHidden
+
 		column ArrKnown
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: ArrKnown
-			summarizeBy: sum
-			isHidden
+
 		column OnTime
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: OnTime
-			summarizeBy: sum
-			isHidden
-		column ArrLate
-			dataType: double
-			sourceColumn: ArrLate
-			summarizeBy: sum
-			isHidden
+
 		column DepLate
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: DepLate
-			summarizeBy: sum
-			isHidden
+
 		column DepDelayMin
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: DepDelayMin
-			summarizeBy: sum
-			isHidden
-		column ArrDelayMin
-			dataType: double
-			sourceColumn: ArrDelayMin
-			summarizeBy: sum
-			isHidden
+
 		measure 'Total flights' = SUM(HourlyCarrier[Flights])
 			formatString: #,0
 			displayFolder: KPIs
+
 		measure 'On-time %' = DIVIDE(SUM(HourlyCarrier[OnTime]), SUM(HourlyCarrier[ArrKnown]))
 			formatString: 0.0%
 			displayFolder: KPIs
-		measure 'Late arrivals' = SUM(HourlyCarrier[ArrLate])
+
+		measure 'Late arrivals' = SUM(HourlyCarrier[ArrKnown]) - SUM(HourlyCarrier[OnTime])
 			formatString: #,0
 			displayFolder: KPIs
-		measure 'Departed late %' = DIVIDE(SUM(HourlyCarrier[DepLate]), SUM(HourlyCarrier[Operated]))
+
+		measure 'Departed late %' = DIVIDE(SUM(HourlyCarrier[DepLate]), SUM(HourlyCarrier[Flights]) - SUM(HourlyCarrier[Cancelled]))
 			formatString: 0.0%
 			displayFolder: KPIs
-		measure 'Avg departure delay (min)' = DIVIDE(SUM(HourlyCarrier[DepDelayMin]), SUM(HourlyCarrier[Operated]))
+
+		measure 'Avg departure delay (min)' = DIVIDE(SUM(HourlyCarrier[DepDelayMin]), SUM(HourlyCarrier[Flights]) - SUM(HourlyCarrier[Cancelled]))
 			formatString: 0.0
 			displayFolder: KPIs
+
 		measure 'Cancelled %' = DIVIDE(SUM(HourlyCarrier[Cancelled]), SUM(HourlyCarrier[Flights]))
 			formatString: 0.0%
 			displayFolder: KPIs
+
 		measure 'Share of late arrivals' = DIVIDE([Late arrivals], CALCULATE([Late arrivals], REMOVEFILTERS(HourlyCarrier[Carrier]), REMOVEFILTERS(Airlines)))
 			formatString: 0.0%
 			displayFolder: KPIs
+
 		measure 'Late arrivals from 3 pm+ %' = DIVIDE(CALCULATE([Late arrivals], HourlyCarrier[Hour] >= 15), [Late arrivals])
 			formatString: 0%
 			displayFolder: KPIs
+
 		partition HourlyCarrier = m
 			mode: import
 			source =
 				let
 				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/mail4rahulwork-sketch/nyc-flights-ontime-rca-powerbi/main/data/hourly_carrier.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Headers, {{"Month", Int64.Type}, {"Hour", Int64.Type}, {"Carrier", type text}, {"Origin", type text}, {"Flights", type number}, {"Operated", type number}, {"Cancelled", type number}, {"ArrKnown", type number}, {"OnTime", type number}, {"ArrLate", type number}, {"DepLate", type number}, {"DepDelayMin", type number}, {"ArrDelayMin", type number}}, "en-US")
+				    Typed = Table.TransformColumnTypes(Headers, {{"Hour", Int64.Type}, {"Carrier", type text}, {"Origin", type text}, {"Flights", Int64.Type}, {"Cancelled", Int64.Type}, {"ArrKnown", Int64.Type}, {"OnTime", Int64.Type}, {"DepLate", Int64.Type}, {"DepDelayMin", Int64.Type}}, "en-US")
 				in
 				    Typed
 
-	table DailyOrigin
-		column Date
-			dataType: dateTime
-			formatString: dd mmm yyyy
-			sourceColumn: Date
+	table MonthlyOrigin
+
+		column Month
+			dataType: int64
 			summarizeBy: none
+			sourceColumn: Month
+
 		column Origin
 			dataType: string
-			sourceColumn: Origin
 			summarizeBy: none
+			sourceColumn: Origin
+
 		column Flights
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: Flights
-			summarizeBy: sum
-			isHidden
-		column Operated
-			dataType: double
-			sourceColumn: Operated
-			summarizeBy: sum
-			isHidden
+
 		column Cancelled
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: Cancelled
-			summarizeBy: sum
-			isHidden
+
 		column ArrKnown
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: ArrKnown
-			summarizeBy: sum
-			isHidden
+
 		column OnTime
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: OnTime
-			summarizeBy: sum
-			isHidden
-		column ArrLate
-			dataType: double
-			sourceColumn: ArrLate
-			summarizeBy: sum
-			isHidden
+
 		column DepLate
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: DepLate
-			summarizeBy: sum
-			isHidden
+
 		column DepDelayMin
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: DepDelayMin
-			summarizeBy: sum
-			isHidden
-		column ArrDelayMin
-			dataType: double
-			sourceColumn: ArrDelayMin
-			summarizeBy: sum
-			isHidden
-		measure 'Daily on-time %' = DIVIDE(SUM(DailyOrigin[OnTime]), SUM(DailyOrigin[ArrKnown]))
+
+		measure 'Monthly on-time %' = DIVIDE(SUM(MonthlyOrigin[OnTime]), SUM(MonthlyOrigin[ArrKnown]))
 			formatString: 0.0%
 			displayFolder: KPIs
-		partition DailyOrigin = m
+
+		measure 'Monthly cancelled %' = DIVIDE(SUM(MonthlyOrigin[Cancelled]), SUM(MonthlyOrigin[Flights]))
+			formatString: 0.0%
+			displayFolder: KPIs
+
+		partition MonthlyOrigin = m
 			mode: import
 			source =
 				let
-				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/mail4rahulwork-sketch/nyc-flights-ontime-rca-powerbi/main/data/daily_origin.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/mail4rahulwork-sketch/nyc-flights-ontime-rca-powerbi/main/data/monthly_origin.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Headers, {{"Date", type date}, {"Origin", type text}, {"Flights", type number}, {"Operated", type number}, {"Cancelled", type number}, {"ArrKnown", type number}, {"OnTime", type number}, {"ArrLate", type number}, {"DepLate", type number}, {"DepDelayMin", type number}, {"ArrDelayMin", type number}}, "en-US")
+				    Typed = Table.TransformColumnTypes(Headers, {{"Month", Int64.Type}, {"Origin", type text}, {"Flights", Int64.Type}, {"Cancelled", Int64.Type}, {"ArrKnown", Int64.Type}, {"OnTime", Int64.Type}, {"DepLate", Int64.Type}, {"DepDelayMin", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	table Daily
+
+		column Date
+			dataType: dateTime
+			formatString: dd mmm yyyy
+			summarizeBy: none
+			sourceColumn: Date
+
+		column Flights
+			dataType: int64
+			isHidden
+			summarizeBy: sum
+			sourceColumn: Flights
+
+		column Cancelled
+			dataType: int64
+			isHidden
+			summarizeBy: sum
+			sourceColumn: Cancelled
+
+		column ArrKnown
+			dataType: int64
+			isHidden
+			summarizeBy: sum
+			sourceColumn: ArrKnown
+
+		column OnTime
+			dataType: int64
+			isHidden
+			summarizeBy: sum
+			sourceColumn: OnTime
+
+		measure 'Daily on-time %' = DIVIDE(SUM(Daily[OnTime]), SUM(Daily[ArrKnown]))
+			formatString: 0.0%
+			displayFolder: KPIs
+
+		partition Daily = m
+			mode: import
+			source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/mail4rahulwork-sketch/nyc-flights-ontime-rca-powerbi/main/data/daily.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Date", type date}, {"Flights", Int64.Type}, {"Cancelled", Int64.Type}, {"ArrKnown", Int64.Type}, {"OnTime", Int64.Type}}, "en-US")
 				in
 				    Typed
 
 	table KnockOn
+
 		column PrevLeg
 			dataType: string
-			sourceColumn: PrevLeg
 			summarizeBy: none
+			sourceColumn: PrevLeg
+
 		column Hour
 			dataType: int64
-			sourceColumn: Hour
 			summarizeBy: none
+			sourceColumn: Hour
+
 		column Flights
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: Flights
-			summarizeBy: sum
-			isHidden
-		column Operated
-			dataType: double
-			sourceColumn: Operated
-			summarizeBy: sum
-			isHidden
+
 		column Cancelled
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: Cancelled
-			summarizeBy: sum
-			isHidden
+
 		column ArrKnown
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: ArrKnown
-			summarizeBy: sum
-			isHidden
+
 		column OnTime
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: OnTime
-			summarizeBy: sum
-			isHidden
-		column ArrLate
-			dataType: double
-			sourceColumn: ArrLate
-			summarizeBy: sum
-			isHidden
+
 		column DepLate
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: DepLate
-			summarizeBy: sum
-			isHidden
+
 		column DepDelayMin
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: DepDelayMin
-			summarizeBy: sum
-			isHidden
-		column ArrDelayMin
-			dataType: double
-			sourceColumn: ArrDelayMin
-			summarizeBy: sum
-			isHidden
+
 		measure 'Knock-on on-time %' = DIVIDE(SUM(KnockOn[OnTime]), SUM(KnockOn[ArrKnown]))
 			formatString: 0.0%
 			displayFolder: KPIs
+
 		partition KnockOn = m
 			mode: import
 			source =
 				let
 				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/mail4rahulwork-sketch/nyc-flights-ontime-rca-powerbi/main/data/knock_on.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Headers, {{"PrevLeg", type text}, {"Hour", Int64.Type}, {"Flights", type number}, {"Operated", type number}, {"Cancelled", type number}, {"ArrKnown", type number}, {"OnTime", type number}, {"ArrLate", type number}, {"DepLate", type number}, {"DepDelayMin", type number}, {"ArrDelayMin", type number}}, "en-US")
+				    Typed = Table.TransformColumnTypes(Headers, {{"PrevLeg", type text}, {"Hour", Int64.Type}, {"Flights", Int64.Type}, {"Cancelled", Int64.Type}, {"ArrKnown", Int64.Type}, {"OnTime", Int64.Type}, {"DepLate", Int64.Type}, {"DepDelayMin", Int64.Type}}, "en-US")
 				in
 				    Typed
 
 	table WeatherImpact
+
 		column Weather
 			dataType: string
-			sourceColumn: Weather
 			summarizeBy: none
+			sourceColumn: Weather
+
 		column Flights
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: Flights
-			summarizeBy: sum
-			isHidden
-		column Operated
-			dataType: double
-			sourceColumn: Operated
-			summarizeBy: sum
-			isHidden
+
 		column Cancelled
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: Cancelled
-			summarizeBy: sum
-			isHidden
+
 		column ArrKnown
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: ArrKnown
-			summarizeBy: sum
-			isHidden
+
 		column OnTime
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: OnTime
-			summarizeBy: sum
-			isHidden
-		column ArrLate
-			dataType: double
-			sourceColumn: ArrLate
-			summarizeBy: sum
-			isHidden
+
 		column DepLate
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: DepLate
-			summarizeBy: sum
-			isHidden
+
 		column DepDelayMin
-			dataType: double
+			dataType: int64
+			isHidden
+			summarizeBy: sum
 			sourceColumn: DepDelayMin
-			summarizeBy: sum
-			isHidden
-		column ArrDelayMin
-			dataType: double
-			sourceColumn: ArrDelayMin
-			summarizeBy: sum
-			isHidden
+
 		measure 'Weather on-time %' = DIVIDE(SUM(WeatherImpact[OnTime]), SUM(WeatherImpact[ArrKnown]))
 			formatString: 0.0%
 			displayFolder: KPIs
-		measure 'Weather share of late %' = DIVIDE(SUM(WeatherImpact[ArrLate]), CALCULATE(SUM(WeatherImpact[ArrLate]), ALL(WeatherImpact)))
+
+		measure 'Weather share of late %' = DIVIDE(SUM(WeatherImpact[ArrKnown]) - SUM(WeatherImpact[OnTime]), CALCULATE(SUM(WeatherImpact[ArrKnown]) - SUM(WeatherImpact[OnTime]), ALL(WeatherImpact)))
 			formatString: 0.0%
 			displayFolder: KPIs
+
 		partition WeatherImpact = m
 			mode: import
 			source =
 				let
 				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/mail4rahulwork-sketch/nyc-flights-ontime-rca-powerbi/main/data/weather_impact.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-				    Typed = Table.TransformColumnTypes(Headers, {{"Weather", type text}, {"Flights", type number}, {"Operated", type number}, {"Cancelled", type number}, {"ArrKnown", type number}, {"OnTime", type number}, {"ArrLate", type number}, {"DepLate", type number}, {"DepDelayMin", type number}, {"ArrDelayMin", type number}}, "en-US")
+				    Typed = Table.TransformColumnTypes(Headers, {{"Weather", type text}, {"Flights", Int64.Type}, {"Cancelled", Int64.Type}, {"ArrKnown", Int64.Type}, {"OnTime", Int64.Type}, {"DepLate", Int64.Type}, {"DepDelayMin", Int64.Type}}, "en-US")
 				in
 				    Typed
 
 	table Airlines
+
 		column Carrier
 			dataType: string
-			sourceColumn: Carrier
 			summarizeBy: none
+			sourceColumn: Carrier
+
 		column Airline
 			dataType: string
-			sourceColumn: Airline
 			summarizeBy: none
+			sourceColumn: Airline
+
 		partition Airlines = m
 			mode: import
 			source =
