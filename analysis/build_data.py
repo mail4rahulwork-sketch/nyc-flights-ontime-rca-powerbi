@@ -27,20 +27,24 @@ prev = f.groupby(["tailnum", "Date"])["DepLate"].shift(1)
 f["PrevLegLate"] = prev.map({1: "Earlier flight late", 0: "Earlier flight on time"}).fillna("First flight of the day")
 f.loc[f.tailnum.isna(), "PrevLegLate"] = "Unknown aircraft"
 
-agg = dict(Flights=("flight", "size"), Operated=("Operated", "sum"), Cancelled=("Cancelled", "sum"),
-           ArrKnown=("ArrKnown", "sum"), OnTime=("OnTime", "sum"), ArrLate=("ArrLate", "sum"),
-           DepLate=("DepLate", "sum"), DepDelayMin=("DepDelayMin", "sum"), ArrDelayMin=("ArrDelayMin", "sum"))
+# Kept small on purpose: Operated = Flights - Cancelled, ArrLate = ArrKnown - OnTime
+agg = dict(Flights=("flight", "size"), Cancelled=("Cancelled", "sum"), ArrKnown=("ArrKnown", "sum"),
+           OnTime=("OnTime", "sum"), DepLate=("DepLate", "sum"), DepDelayMin=("DepDelayMin", "sum"))
 
-daily = f.groupby(["Date", "origin"]).agg(**agg).reset_index().rename(columns={"origin": "Origin"})
+daily = f.groupby("Date").agg(**agg).reset_index()[["Date", "Flights", "Cancelled", "ArrKnown", "OnTime"]]
 daily["Date"] = daily.Date.dt.strftime("%Y-%m-%d")
-daily.round(0).to_csv(OUT + "daily_origin.csv", index=False)
+daily.to_csv(OUT + "daily.csv", index=False)
 
-hourly = f.groupby(["month", "hour", "carrier", "origin"]).agg(**agg).reset_index()
-hourly.columns = ["Month", "Hour", "Carrier", "Origin"] + list(hourly.columns[4:])
-hourly.round(0).to_csv(OUT + "hourly_carrier.csv", index=False)
+hourly = f.groupby(["hour", "carrier", "origin"]).agg(**agg).reset_index()
+hourly.columns = ["Hour", "Carrier", "Origin"] + list(hourly.columns[3:])
+hourly.round(0).astype({c: int for c in agg}).to_csv(OUT + "hourly_carrier.csv", index=False)
+
+monthly = f.groupby(["month", "origin"]).agg(**agg).reset_index()
+monthly.columns = ["Month", "Origin"] + list(monthly.columns[2:])
+monthly.round(0).astype({c: int for c in agg}).to_csv(OUT + "monthly_origin.csv", index=False)
 
 knock = f.groupby(["PrevLegLate", "hour"]).agg(**agg).reset_index().rename(columns={"PrevLegLate": "PrevLeg", "hour": "Hour"})
-knock.round(0).to_csv(OUT + "knock_on.csv", index=False)
+knock.round(0).astype({c: int for c in agg}).to_csv(OUT + "knock_on.csv", index=False)
 
 # Weather at the origin airport in the scheduled departure hour
 w = nf.weather[["origin", "time_hour", "precip", "visib", "wind_speed"]].copy()
@@ -53,7 +57,7 @@ def band(r):
     return "Clear"
 m["Weather"] = m.apply(band, axis=1)
 wx = m.groupby("Weather").agg(**agg).reset_index()
-wx.round(0).to_csv(OUT + "weather_impact.csv", index=False)
+wx.round(0).astype({c: int for c in agg}).to_csv(OUT + "weather_impact.csv", index=False)
 
 nf.airlines.rename(columns={"carrier": "Carrier", "name": "Airline"}).to_csv(OUT + "airlines.csv", index=False)
 print("done", len(f))
