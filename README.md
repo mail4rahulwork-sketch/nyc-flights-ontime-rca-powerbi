@@ -62,8 +62,9 @@ The same thinking works for any operation with a daily schedule: courier first-m
 ├── powerbi/                 # Power Query (M), TMDL model and DAX measures, rebuild guide
 ├── analysis/build_data.py   # rebuilds every CSV from the raw nycflights13 data
 └── data/
-    ├── hourly_carrier.csv   # month x hour x airline x airport
-    ├── daily_origin.csv     # day x airport
+    ├── hourly_carrier.csv   # hour x airline x airport
+    ├── monthly_origin.csv   # month x airport
+    ├── daily.csv            # one row per day
     ├── knock_on.csv         # earlier-leg status x hour
     ├── weather_impact.csv   # weather band at departure
     └── airlines.csv

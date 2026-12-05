@@ -40,7 +40,6 @@
   <div class="slicers">
     <label class="slicer">Airport<select id="fOrigin"></select></label>
     <label class="slicer">Airline<select id="fCarrier"></select></label>
-    <label class="slicer">Month<select id="fMonth"></select></label>
   </div>
 </header>
 <main>
@@ -62,13 +61,13 @@
     </ul>
   </div>
 
-  <div class="tile w6"><h2>On-time % by month</h2><div class="chart"><canvas id="cMonth"></canvas></div></div>
+  <div class="tile w6"><h2>On-time % by month (airport filter only)</h2><div class="chart"><canvas id="cMonth"></canvas></div></div>
   <div class="tile w6"><h2>Share of all late arrivals by airline</h2><div class="chart"><canvas id="cCarrier"></canvas></div><div class="note">Airlines with the biggest share of late flights, with their on-time %.</div></div>
 
   <div class="tile w6"><h2>Knock-on effect: was the aircraft's earlier flight late?</h2><div class="chart"><canvas id="cKnock"></canvas></div><div class="note">Same aircraft, same day, earlier departure from NYC. All airports and airlines.</div></div>
   <div class="tile w6"><h2>Weather at departure: on-time % and share of late arrivals</h2><div class="chart"><canvas id="cWx"></canvas></div><div class="note">Hourly weather at the origin airport. All airports and airlines.</div></div>
 
-  <div class="tile w12"><h2>Daily on-time %, all of 2013</h2><div class="chart" style="height:200px"><canvas id="cDaily"></canvas></div><div class="note">Bad days stand out, but the 10 worst days account for only 7% of late flights. The problem is the everyday afternoon pattern, not a few storms.</div></div>
+  <div class="tile w12"><h2>Daily on-time %, all of 2013 (all airports)</h2><div class="chart" style="height:200px"><canvas id="cDaily"></canvas></div><div class="note">Bad days stand out, but the 10 worst days account for only 7% of late flights. The problem is the everyday afternoon pattern, not a few storms.</div></div>
 </main>
 <footer>Built by Rahul, Business Analyst. Data: nycflights13 (CC0), originally US BTS on-time data. Power BI model files are in the <a href="https://github.com/mail4rahulwork-sketch/nyc-flights-ontime-rca-powerbi">repo</a>.</footer>
 
@@ -78,22 +77,21 @@ Chart.defaults.font.family='"Segoe UI",Roboto,Helvetica,Arial,sans-serif';Chart.
 Chart.defaults.plugins.legend.labels.boxWidth=10;Chart.defaults.animation=false;
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const pct=(a,b)=>b?a/b*100:null;
-async function csv(p){const t=await (await fetch(p)).text();const [h,...rows]=t.trim().split('\n');const k=h.split(',');return rows.map(r=>{const v=r.split(',');const o={};k.forEach((c,i)=>o[c]=isNaN(+v[i])||v[i]===''?v[i]:+v[i]);return o});}
+async function csv(p){const t=await (await fetch(p)).text();const [h,...rows]=t.trim().split('\n');const k=h.split(',');return rows.map(r=>{const v=r.split(',');const o={};k.forEach((c,i)=>o[c]=isNaN(+v[i])||v[i]===''?v[i]:+v[i]);if('Flights' in o){o.Operated=o.Flights-o.Cancelled;o.ArrLate=o.ArrKnown-o.OnTime;}return o});}
 function sum(rows,keys){const o={};keys.forEach(k=>o[k]=0);rows.forEach(r=>keys.forEach(k=>o[k]+=r[k]||0));return o;}
-const K=['Flights','Operated','Cancelled','ArrKnown','OnTime','ArrLate','DepLate','DepDelayMin','ArrDelayMin'];
+const K=['Flights','Operated','Cancelled','ArrKnown','OnTime','ArrLate','DepLate','DepDelayMin'];
 function group(rows,by){const m=new Map();rows.forEach(r=>{const g=r[by];if(!m.has(g))m.set(g,[]);m.get(g).push(r)});return [...m].map(([g,rs])=>({key:g,...sum(rs,K)}));}
 const charts={};
 function draw(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),cfg);}
 const axisPct={min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:C.grid}};
 
 (async()=>{
-  const [hourly,daily,knock,wx,air]=await Promise.all(['hourly_carrier','daily_origin','knock_on','weather_impact','airlines'].map(n=>csv('data/'+n+'.csv')));
+  const [hourly,daily,knock,wx,air,monthly]=await Promise.all(['hourly_carrier','daily','knock_on','weather_impact','airlines','monthly_origin'].map(n=>csv('data/'+n+'.csv')));
   const airName=Object.fromEntries(air.map(a=>[a.Carrier,a.Airline.replace(/ Inc\.| Co\.| Corporation/g,'')]));
   const fill=(id,opts)=>{const s=document.getElementById(id);s.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');s.onchange=render;};
   fill('fOrigin',[['All','All airports'],['EWR','Newark (EWR)'],['JFK','JFK'],['LGA','LaGuardia (LGA)']]);
   const carriers=group(hourly,'Carrier').sort((a,b)=>b.Flights-a.Flights).map(c=>[c.key,airName[c.key]||c.key]);
   fill('fCarrier',[['All','All airlines'],...carriers]);
-  fill('fMonth',[['All','All months'],...MONTHS.map((m,i)=>[i+1,m])]);
 
   // static visuals (not filtered)
   const kn=group(knock,'PrevLeg').filter(r=>r.key!=='Unknown aircraft');
@@ -106,8 +104,8 @@ const axisPct={min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:C.grid}};
     options:{maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'}}},scales:{y:axisPct,x:{grid:{display:false}}}}});
 
   function render(){
-    const o=fOrigin.value,c=fCarrier.value,m=fMonth.value;
-    const rows=hourly.filter(r=>(o==='All'||r.Origin===o)&&(c==='All'||r.Carrier===c)&&(m==='All'||r.Month==+m));
+    const o=fOrigin.value,c=fCarrier.value;
+    const rows=hourly.filter(r=>(o==='All'||r.Origin===o)&&(c==='All'||r.Carrier===c));
     const t=sum(rows,K);
     kFlights.textContent=t.Flights.toLocaleString('en-US');
     kOtp.textContent=(pct(t.OnTime,t.ArrKnown)||0).toFixed(1)+'%';
@@ -120,15 +118,15 @@ const axisPct={min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:C.grid}};
       {type:'line',label:'On-time %',data:hrs.map(r=>pct(r.OnTime,r.ArrKnown)),borderColor:C.o,backgroundColor:C.o,yAxisID:'y',tension:.3,pointRadius:3},
       {type:'bar',label:'Flights',data:hrs.map(r=>r.Flights),backgroundColor:'#9CCFFF',yAxisID:'y2'}]},
       options:{maintainAspectRatio:false,scales:{y:{...axisPct,position:'left'},y2:{position:'right',grid:{display:false},ticks:{callback:v=>v>=1000?(v/1000)+'k':v}},x:{grid:{display:false}}}}});
-    const mon=group(hourly.filter(r=>(o==='All'||r.Origin===o)&&(c==='All'||r.Carrier===c)),'Month').sort((a,b)=>a.key-b.key);
+    const mon=group(monthly.filter(r=>(o==='All'||r.Origin===o)),'Month').sort((a,b)=>a.key-b.key);
     draw('cMonth',{type:'line',data:{labels:mon.map(r=>MONTHS[r.key-1]),datasets:[{label:'On-time %',data:mon.map(r=>pct(r.OnTime,r.ArrKnown)),borderColor:C.b2,backgroundColor:C.b2,tension:.3},
       {label:'Cancelled %',data:mon.map(r=>pct(r.Cancelled,r.Flights)),borderColor:C.r,backgroundColor:C.r,tension:.3,yAxisID:'y2'}]},
       options:{maintainAspectRatio:false,scales:{y:{...axisPct,min:50},y2:{position:'right',min:0,max:10,grid:{display:false},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
-    const car=group(hourly.filter(r=>(o==='All'||r.Origin===o)&&(m==='All'||r.Month==+m)),'Carrier');const lateTot=car.reduce((s,r)=>s+r.ArrLate,0);
+    const car=group(hourly.filter(r=>(o==='All'||r.Origin===o)),'Carrier');const lateTot=car.reduce((s,r)=>s+r.ArrLate,0);
     car.sort((a,b)=>b.ArrLate-a.ArrLate);const top=car.slice(0,8);
     draw('cCarrier',{type:'bar',data:{labels:top.map(r=>airName[r.key]||r.key),datasets:[{label:'Share of late arrivals %',data:top.map(r=>pct(r.ArrLate,lateTot)),backgroundColor:top.map(r=>r.key===c?C.o:C.b1)}]},
       options:{maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>{const r=top[x.dataIndex];return x.parsed.x.toFixed(1)+'% of late flights, '+pct(r.OnTime,r.ArrKnown).toFixed(1)+'% on time';}}}},scales:{x:{min:0,ticks:{callback:v=>v+'%'},grid:{color:C.grid}},y:{grid:{display:false}}}}});
-    const d=group(daily.filter(r=>o==='All'||r.Origin===o),'Date').sort((a,b)=>a.key<b.key?-1:1);
+    const d=group(daily,'Date').sort((a,b)=>a.key<b.key?-1:1);
     draw('cDaily',{type:'line',data:{labels:d.map(r=>r.key),datasets:[{label:'On-time %',data:d.map(r=>pct(r.OnTime,r.ArrKnown)),borderColor:C.b1,backgroundColor:C.b1,pointRadius:0,borderWidth:1.3}]},
       options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:axisPct,x:{grid:{display:false},ticks:{maxTicksLimit:12,callback:function(v){const s=this.getLabelForValue(v);return MONTHS[+s.slice(5,7)-1];}}}}}});
   }
